@@ -275,7 +275,12 @@ export default function HeroSection({
                         }`}
                         title={language === 'kn' ? (p.titleKn || `ಭಾವಚಿತ್ರ ${idx + 1}`) : (p.titleEn || `Photo ${idx + 1}`)}
                       >
-                        <img src={p.url} alt="" className="w-full h-full object-cover select-none" />
+                        <img
+                          src={p.url}
+                          alt=""
+                          style={{ objectPosition: `${p.positionX ?? 50}% ${p.positionY ?? 15}%` }}
+                          className="w-full h-full object-cover select-none"
+                        />
                         {isActive && (
                           <span className="absolute inset-0 rounded-full bg-[#d4af37]/25 pointer-events-none animate-pulse" />
                         )}

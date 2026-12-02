@@ -15,33 +15,23 @@ export default function PhotoEditorModal({
   const defaultPhotos = [
     {
       id: 'photo-1',
-      url: '/rahul_portrait.jpg',
-      zoom: 1.05,
+      url: '/rahul_1.jpg',
+      zoom: 1.0,
       positionX: 50,
-      positionY: 20,
+      positionY: 15,
       rotation: 0,
-      titleKn: 'ಭಾವಚಿತ್ರ 1 • ಕಡಲತೀರ',
-      titleEn: 'Portrait 1 • Beach View',
+      titleKn: 'ಭಾವಚಿತ್ರ 1 • ಪೂರ್ಣ ನೋಟ',
+      titleEn: 'Portrait 1 • Full View',
     },
     {
       id: 'photo-2',
-      url: '/rahul_beach.jpg',
+      url: '/rahul_2.jpg',
       zoom: 1.0,
       positionX: 50,
-      positionY: 30,
+      positionY: 15,
       rotation: 0,
-      titleKn: 'ಭಾವಚಿತ್ರ 2 • ಪೂರ್ಣ ನೋಟ',
-      titleEn: 'Portrait 2 • Full Stance',
-    },
-    {
-      id: 'photo-3',
-      url: '/rahul_cropped.jpg',
-      zoom: 1.1,
-      positionX: 50,
-      positionY: 25,
-      rotation: 0,
-      titleKn: 'ಭಾವಚಿತ್ರ 3 • ಕ್ಲೋಸ್-ಅಪ್',
-      titleEn: 'Portrait 3 • Close-Up',
+      titleKn: 'ಭಾವಚಿತ್ರ 2 • ಮನೆಯ ಅಂಗಳ',
+      titleEn: 'Portrait 2 • Courtyard View',
     },
   ];
 
@@ -205,7 +195,12 @@ export default function PhotoEditorModal({
                         : 'opacity-65 hover:opacity-100 hover:scale-105 border-2 border-slate-400/40'
                     }`}
                   >
-                    <img src={p.url} alt="" className="w-full h-full object-cover select-none" />
+                    <img
+                      src={p.url}
+                      alt=""
+                      style={{ objectPosition: `${p.positionX ?? 50}% ${p.positionY ?? 15}%` }}
+                      className="w-full h-full object-cover select-none"
+                    />
                     {isSelected && (
                       <div className="absolute inset-0 bg-[#d4af37]/20 flex items-center justify-center">
                         <CheckCircle2 className="w-5 h-5 text-white drop-shadow-md" />
