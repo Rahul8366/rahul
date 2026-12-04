@@ -340,28 +340,32 @@ export default function Navbar({
               <button
                 key={link.id}
                 onClick={() => scrollTo(link.id)}
-                className={`py-2 px-3 text-left rounded-xl text-xs font-semibold flex items-center justify-between border ${
+                className={`py-2.5 px-3 text-left rounded-xl text-xs font-semibold flex items-center justify-between border transition-all ${
                   activeSection === link.id
-                    ? 'bg-[#d4af37]/25 border-[#d4af37] text-[#061220] font-bold'
+                    ? isLightMode
+                      ? 'bg-[#d4af37]/25 border-[#c59b27] text-[#5e3d03] font-bold shadow-sm'
+                      : 'bg-[#d4af37]/20 border-[#d4af37] text-[#f6e8b1] font-bold shadow-sm'
                     : isLightMode
                     ? 'border-slate-200 hover:bg-amber-50 text-slate-700'
-                    : 'border-white/5 hover:bg-white/5 text-slate-300'
+                    : 'border-white/10 hover:bg-white/5 text-slate-300'
                 }`}
               >
                 <span>{getLabel(link)}</span>
-                <span className="text-[10px] text-slate-400">{link.labelEn}</span>
+                <span className="text-[10px] opacity-65">{link.labelEn}</span>
               </button>
             ))}
           </div>
 
-          <div className="flex gap-2 pt-3 border-t border-black/10">
+          <div className={`flex gap-2 pt-3 border-t ${isLightMode ? 'border-black/10' : 'border-white/10'}`}>
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenEditProfile();
               }}
               title={isGuestMode ? "Sign in with Google to Edit" : "Edit Profile"}
-              className="flex-1 py-2.5 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/50 text-xs font-bold text-[#855b0a] flex items-center justify-center gap-1.5 cursor-pointer"
+              className={`flex-1 py-2.5 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/50 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
+                isLightMode ? 'text-[#855b0a]' : 'text-[#f6e8b1]'
+              }`}
             >
               {isGuestMode ? (
                 <Lock className="w-4 h-4 text-[#d4af37]" />
@@ -376,7 +380,9 @@ export default function Navbar({
                 onShare();
               }}
               title="Share Link"
-              className="px-4 py-2.5 rounded-xl border border-[#d4af37]/40 text-xs font-semibold text-[#855b0a] flex items-center justify-center gap-1.5"
+              className={`px-4 py-2.5 rounded-xl border border-[#d4af37]/40 text-xs font-semibold flex items-center justify-center gap-1.5 ${
+                isLightMode ? 'text-[#855b0a]' : 'text-[#f6e8b1]'
+              }`}
             >
               <Share2 className="w-4 h-4 text-[#d4af37]" />
             </button>
@@ -386,7 +392,9 @@ export default function Navbar({
                 if (onOpenAdmin) onOpenAdmin();
               }}
               title="Admin Visitor Analytics"
-              className="px-3.5 py-2.5 rounded-xl border border-[#d4af37]/40 text-xs font-semibold text-[#855b0a] flex items-center justify-center gap-1.5"
+              className={`px-3.5 py-2.5 rounded-xl border border-[#d4af37]/40 text-xs font-semibold flex items-center justify-center gap-1.5 ${
+                isLightMode ? 'text-[#855b0a]' : 'text-[#f6e8b1]'
+              }`}
             >
               <Lock className="w-4 h-4 text-[#d4af37]" />
             </button>

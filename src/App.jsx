@@ -17,9 +17,12 @@ import VisitorGateModal from './components/VisitorGateModal';
 import AdminDashboardModal from './components/AdminDashboardModal';
 import LegalModal from './components/LegalModal';
 import LockedBlurOverlay from './components/LockedBlurOverlay';
+import PhotoLightboxModal from './components/PhotoLightboxModal';
+import ScrollReveal from './components/ScrollReveal';
 import { visitorService } from './services/visitorService';
 import { useUser } from '@clerk/react';
-import { ArrowUp, Share2, FileDown, Shield, Lock } from 'lucide-react';
+import { ArrowUp, Share2, FileDown, Shield, Lock, MessageCircle, Sparkles } from 'lucide-react';
+import confetti from 'canvas-confetti';
 
 export default function App() {
   // Always initialize with Rahul's authentic official data on every page load/refresh
@@ -48,12 +51,15 @@ export default function App() {
 
   // Modal States
   const [isPhotoEditorOpen, setIsPhotoEditorOpen] = useState(false);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isProfileEditOpen, setIsProfileEditOpen] = useState(false);
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
   const [isVisitorGateOpen, setIsVisitorGateOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isLegalOpen, setIsLegalOpen] = useState(false);
   const [legalTab, setLegalTab] = useState('privacy');
+  const [blessingCount, setBlessingCount] = useState(108);
+  const [showBlessingToast, setShowBlessingToast] = useState(false);
 
   // Guest Mode State: All sensitive details are blurred by default until verified
   const [isGuestMode, setIsGuestMode] = useState(() => {
@@ -263,6 +269,28 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleShowerBlessings = () => {
+    setBlessingCount((c) => c + 1);
+    setShowBlessingToast(true);
+    try {
+      confetti({
+        particleCount: 70,
+        angle: 60,
+        spread: 65,
+        origin: { x: 0.05, y: 0.8 },
+        colors: ['#d4af37', '#f6e8b1', '#ff9933', '#e11d48', '#ffffff'],
+      });
+      confetti({
+        particleCount: 70,
+        angle: 120,
+        spread: 65,
+        origin: { x: 0.95, y: 0.8 },
+        colors: ['#d4af37', '#f6e8b1', '#ff9933', '#e11d48', '#ffffff'],
+      });
+    } catch (e) {}
+    setTimeout(() => setShowBlessingToast(false), 3200);
+  };
+
   return (
     <div
       className={`min-h-screen relative selection:bg-[#d4af37] selection:text-[#061220] transition-colors duration-500 ${
@@ -298,120 +326,135 @@ export default function App() {
           onOpenPhotoEditor={handleOpenPhotoEditor}
           onOpenPdfModal={handleOpenPdf}
           onSelectPhotoIndex={handleSelectPhotoIndex}
+          onOpenLightbox={() => setIsLightboxOpen(true)}
         />
 
         {/* Sensitive Profile Sections Gated via LockedBlurOverlay in Guest Mode */}
-        <LockedBlurOverlay
-          isLocked={isGuestMode}
-          onUnlock={handleRequireUnlock}
-          language={language}
-          isLightMode={isLightMode}
-          title={
-            language === 'hi'
-              ? 'व्यक्तिगत विवरण • सत्यापन आवश्यक'
-              : language === 'en'
-              ? 'Personal Details • Verification Required'
-              : 'ವೈಯಕ್ತಿಕ ವಿವರಗಳು • ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ'
-          }
-        >
-          <PersonalDetailsSection
-            profile={profile}
+        <ScrollReveal>
+          <LockedBlurOverlay
+            isLocked={isGuestMode}
+            onUnlock={handleRequireUnlock}
             language={language}
             isLightMode={isLightMode}
-          />
-        </LockedBlurOverlay>
+            title={
+              language === 'hi'
+                ? 'व्यक्तिगत विवरण • सत्यापन आवश्यक'
+                : language === 'en'
+                ? 'Personal Details • Verification Required'
+                : 'ವೈಯಕ್ತಿಕ ವಿವರಗಳು • ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ'
+            }
+          >
+            <PersonalDetailsSection
+              profile={profile}
+              language={language}
+              isLightMode={isLightMode}
+            />
+          </LockedBlurOverlay>
+        </ScrollReveal>
 
-        <LockedBlurOverlay
-          isLocked={isGuestMode}
-          onUnlock={handleRequireUnlock}
-          language={language}
-          isLightMode={isLightMode}
-          title={
-            language === 'hi'
-              ? 'शिक्षा एवं व्यवसाय विवरण • सत्यापन आवश्यक'
-              : language === 'en'
-              ? 'Education & Profession Details • Verification Required'
-              : 'ಶಿಕ್ಷಣ ಮತ್ತು ಉದ್ಯೋಗ ವಿವರಗಳು • ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ'
-          }
-        >
-          <EducationProfessionSection
-            profile={profile}
+        <ScrollReveal delay={40}>
+          <LockedBlurOverlay
+            isLocked={isGuestMode}
+            onUnlock={handleRequireUnlock}
             language={language}
             isLightMode={isLightMode}
-          />
-        </LockedBlurOverlay>
+            title={
+              language === 'hi'
+                ? 'शिक्षा एवं व्यवसाय विवरण • सत्यापन आवश्यक'
+                : language === 'en'
+                ? 'Education & Profession Details • Verification Required'
+                : 'ಶಿಕ್ಷಣ ಮತ್ತು ಉದ್ಯೋಗ ವಿವರಗಳು • ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ'
+            }
+          >
+            <EducationProfessionSection
+              profile={profile}
+              language={language}
+              isLightMode={isLightMode}
+            />
+          </LockedBlurOverlay>
+        </ScrollReveal>
 
-        <LockedBlurOverlay
-          isLocked={isGuestMode}
-          onUnlock={handleRequireUnlock}
-          language={language}
-          isLightMode={isLightMode}
-        >
-          <FamilySection
-            profile={profile}
+        <ScrollReveal delay={40}>
+          <LockedBlurOverlay
+            isLocked={isGuestMode}
+            onUnlock={handleRequireUnlock}
             language={language}
             isLightMode={isLightMode}
-          />
-        </LockedBlurOverlay>
+          >
+            <FamilySection
+              profile={profile}
+              language={language}
+              isLightMode={isLightMode}
+            />
+          </LockedBlurOverlay>
+        </ScrollReveal>
 
-        <LockedBlurOverlay
-          isLocked={isGuestMode}
-          onUnlock={handleRequireUnlock}
-          language={language}
-          isLightMode={isLightMode}
-        >
-          <AssetsSection
-            profile={profile}
+        <ScrollReveal delay={40}>
+          <LockedBlurOverlay
+            isLocked={isGuestMode}
+            onUnlock={handleRequireUnlock}
             language={language}
             isLightMode={isLightMode}
-          />
-        </LockedBlurOverlay>
+          >
+            <AssetsSection
+              profile={profile}
+              language={language}
+              isLightMode={isLightMode}
+            />
+          </LockedBlurOverlay>
+        </ScrollReveal>
 
-        <LockedBlurOverlay
-          isLocked={isGuestMode}
-          onUnlock={handleRequireUnlock}
-          language={language}
-          isLightMode={isLightMode}
-        >
-          <HoroscopeSection
-            profile={profile}
+        <ScrollReveal delay={40}>
+          <LockedBlurOverlay
+            isLocked={isGuestMode}
+            onUnlock={handleRequireUnlock}
             language={language}
             isLightMode={isLightMode}
-          />
-        </LockedBlurOverlay>
+          >
+            <HoroscopeSection
+              profile={profile}
+              language={language}
+              isLightMode={isLightMode}
+            />
+          </LockedBlurOverlay>
+        </ScrollReveal>
 
-        <LockedBlurOverlay
-          isLocked={isGuestMode}
-          onUnlock={handleRequireUnlock}
-          language={language}
-          isLightMode={isLightMode}
-          title={
-            language === 'hi'
-              ? 'व्यक्तिगत विचार एवं रुचियाँ • सत्यापन आवश्यक'
-              : language === 'en'
-              ? 'Personal Statement & Hobbies • Verification Required'
-              : 'ವೈಯಕ್ತಿಕ ಹೇಳಿಕೆ ಹಾಗೂ ಹವ್ಯಾಸಗಳು • ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ'
-          }
-        >
-          <AboutMeSection
-            profile={profile}
+        <ScrollReveal delay={40}>
+          <LockedBlurOverlay
+            isLocked={isGuestMode}
+            onUnlock={handleRequireUnlock}
             language={language}
             isLightMode={isLightMode}
-          />
-        </LockedBlurOverlay>
+            title={
+              language === 'hi'
+                ? 'व्यक्तिगत विचार एवं रुचियाँ • सत्यापन आवश्यक'
+                : language === 'en'
+                ? 'Personal Statement & Hobbies • Verification Required'
+                : 'ವೈಯಕ್ತಿಕ ಹೇಳಿಕೆ ಹಾಗೂ ಹವ್ಯಾಸಗಳು • ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ'
+            }
+          >
+            <AboutMeSection
+              profile={profile}
+              language={language}
+              isLightMode={isLightMode}
+            />
+          </LockedBlurOverlay>
+        </ScrollReveal>
 
-        <LockedBlurOverlay
-          isLocked={isGuestMode}
-          onUnlock={handleRequireUnlock}
-          language={language}
-          isLightMode={isLightMode}
-        >
-          <ContactSection
-            profile={profile}
+        <ScrollReveal delay={40}>
+          <LockedBlurOverlay
+            isLocked={isGuestMode}
+            onUnlock={handleRequireUnlock}
             language={language}
             isLightMode={isLightMode}
-          />
-        </LockedBlurOverlay>
+          >
+            <ContactSection
+              profile={profile}
+              language={language}
+              isLightMode={isLightMode}
+            />
+          </LockedBlurOverlay>
+        </ScrollReveal>
       </main>
 
       {/* Luxury Footer */}
@@ -523,12 +566,54 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Floating Action Button (Back to Top) */}
-      <div className="fixed bottom-6 right-6 z-30 flex flex-col gap-3">
+      {/* Auspicious Blessing Celebration Toast */}
+      {showBlessingToast && (
+        <div className="fixed top-18 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#d4af37] via-[#f6e8b1] to-[#aa771c] text-[#061220] text-xs sm:text-sm font-extrabold shadow-2xl border border-white/60 animate-fadeIn whitespace-nowrap">
+          {language === 'hi'
+            ? `✨ शुभ आशीर्वाद के लिए धन्यवाद! (${blessingCount})`
+            : language === 'en'
+            ? `✨ Shubhamastu! Thank you for your blessings (${blessingCount})`
+            : `✨ ಶುಭಮಸ್ತು! ನಿಮ್ಮ ಆಶೀರ್ವಾದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು (${blessingCount})`}
+        </div>
+      )}
+
+      {/* Floating Action Buttons (Interactive Blessings + WhatsApp Quick Chat + Back to Top) */}
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex flex-col items-end gap-2.5">
+        <button
+          type="button"
+          onClick={handleShowerBlessings}
+          title={language === 'en' ? 'Shower Auspicious Blessings' : 'ಶುಭ ಆಶೀರ್ವಾದ / ಹೂಮಳೆ ಸುರಿಸಿ'}
+          className="group relative flex items-center gap-1.5 px-3 py-2.5 rounded-full bg-gradient-to-r from-[#d4af37] via-[#f6e8b1] to-[#b38728] text-[#061220] font-extrabold text-xs shadow-2xl border border-white/60 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+        >
+          <Sparkles className="w-4 h-4 text-[#061220] animate-pulse" />
+          <span className="hidden sm:inline">
+            {language === 'hi' ? 'शुभ आशीर्वाद' : language === 'en' ? 'Send Blessings' : 'ಶುಭ ಆಶೀರ್ವಾದ'}
+          </span>
+          <span className="px-1.5 py-0.5 rounded-full bg-[#061220] text-[#f6e8b1] text-[10px] font-mono">
+            {blessingCount}
+          </span>
+        </button>
+
+        <a
+          href={`https://wa.me/919108080161?text=${encodeURIComponent(
+            language === 'hi'
+              ? `नमस्ते राहुल, मैंने आपकी मैरिज प्रोफाइल (${profile.personal.fullNameHi}) देखी।`
+              : language === 'en'
+              ? `Hello Rahul, I viewed your marriage profile (${profile.personal.fullNameEn}).`
+              : `ನಮಸ್ಕಾರ ರಾಹುಲ್, ನಿಮ್ಮ ಮದುವೆ ಪರಿಚಯ ಪ್ರೊಫೈಲ್ (${profile.personal.fullNameKn}) ನೋಡಿದೆವು.`
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="WhatsApp (9108080161)"
+          className="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 border border-emerald-300/60 shadow-2xl flex items-center justify-center text-white transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer"
+        >
+          <MessageCircle className="w-5 h-5" />
+        </a>
+
         <button
           onClick={scrollToTop}
           title="ಮೇಲಕ್ಕೆ ಹೋಗಿ • Scroll to top"
-          className={`w-11 h-11 rounded-full border shadow-2xl flex items-center justify-center transition-all duration-200 hover:scale-110 cursor-pointer ${
+          className={`w-11 h-11 rounded-full border shadow-2xl flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 cursor-pointer ${
             isLightMode
               ? 'bg-white border-[#c59b27] text-[#855b0a] hover:bg-amber-50'
               : 'bg-[#08182d]/90 hover:bg-[#0c2444] border-[#d4af37]/60 text-[#f6e8b1]'
@@ -539,6 +624,16 @@ export default function App() {
       </div>
 
       {/* Modals */}
+      <PhotoLightboxModal
+        isOpen={isLightboxOpen}
+        onClose={() => setIsLightboxOpen(false)}
+        photos={profile.photos || [profile.photo]}
+        activeIndex={profile.activePhotoIndex ?? 0}
+        onSelectIndex={handleSelectPhotoIndex}
+        language={language}
+        candidateName={profile.personal.fullNameEn}
+      />
+
       <PhotoEditorModal
         isOpen={isPhotoEditorOpen}
         onClose={() => setIsPhotoEditorOpen(false)}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Camera,
   FileDown,
@@ -11,6 +11,7 @@ import {
   Lock,
   Plus,
   Sparkles,
+  Maximize2,
 } from 'lucide-react';
 import TiltCard from './TiltCard';
 
@@ -22,26 +23,32 @@ export default function HeroSection({
   onOpenPhotoEditor,
   onOpenPdfModal,
   onSelectPhotoIndex,
+  onOpenLightbox,
 }) {
   const { personal, photo, profession, assets, photos = [photo], activePhotoIndex = 0 } = profile;
   const photosList = photos && photos.length > 0 ? photos : [photo];
   const activeIndex = activePhotoIndex ?? 0;
 
-  // 3D Touch Specular Parallax State
+  // 3D Touch Specular Parallax State (supports both mouse and mobile touch)
   const [tilt, setTilt] = useState({ x: 0, y: 0, glareX: 50, glareY: 50, isHovered: false });
   const [isPressing, setIsPressing] = useState(false);
+  const touchStartRef = useRef({ x: 0, y: 0, time: 0 });
 
-  const handlePointerMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
+  const updateTiltFromClient = (clientX, clientY, target) => {
+    const rect = target.getBoundingClientRect();
+    const x = (clientX - rect.left) / rect.width - 0.5;
+    const y = (clientY - rect.top) / rect.height - 0.5;
     setTilt({
-      x: x * 15,
-      y: -y * 15,
-      glareX: ((e.clientX - rect.left) / rect.width) * 100,
-      glareY: ((e.clientY - rect.top) / rect.height) * 100,
+      x: Math.max(-0.5, Math.min(0.5, x)) * 16,
+      y: -Math.max(-0.5, Math.min(0.5, y)) * 16,
+      glareX: Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)),
+      glareY: Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100)),
       isHovered: true,
     });
+  };
+
+  const handlePointerMove = (e) => {
+    updateTiltFromClient(e.clientX, e.clientY, e.currentTarget);
   };
 
   const handlePointerLeave = () => {
@@ -49,14 +56,44 @@ export default function HeroSection({
     setIsPressing(false);
   };
 
+  const handleTouchStart = (e) => {
+    if (e.touches && e.touches[0]) {
+      touchStartRef.current = {
+        x: e.touches[0].clientX,
+        y: e.touches[0].clientY,
+        time: Date.now(),
+      };
+      setIsPressing(true);
+      updateTiltFromClient(e.touches[0].clientX, e.touches[0].clientY, e.currentTarget);
+    }
+  };
+
+  const handleTouchMove = (e) => {
+    if (e.touches && e.touches[0]) {
+      updateTiltFromClient(e.touches[0].clientX, e.touches[0].clientY, e.currentTarget);
+    }
+  };
+
+  const handleTouchEnd = (e) => {
+    if (e.changedTouches && e.changedTouches[0] && photosList.length > 1) {
+      const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+      const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx > 0) handlePrevPhoto();
+        else handleNextPhoto();
+      }
+    }
+    handlePointerLeave();
+  };
+
   const handlePrevPhoto = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     const prevIdx = (activeIndex - 1 + photosList.length) % photosList.length;
     if (onSelectPhotoIndex) onSelectPhotoIndex(prevIdx);
   };
 
   const handleNextPhoto = (e) => {
-    e.stopPropagation();
+    e?.stopPropagation();
     const nextIdx = (activeIndex + 1) % photosList.length;
     if (onSelectPhotoIndex) onSelectPhotoIndex(nextIdx);
   };
@@ -144,22 +181,26 @@ export default function HeroSection({
           <div className="lg:col-span-5 flex flex-col items-center justify-center">
             <div className="relative group perspective-1000 w-full max-w-[310px] sm:max-w-[370px]">
               
-              {/* Main 3D Gold Metallic Photo Frame with 3D Touch Stitch Glare Effect */}
+              {/* Main 3D Gold Metallic Photo Frame with 3D Touch Stitch Glare & Mobile Swipe */}
               <div
                 onPointerMove={handlePointerMove}
                 onPointerLeave={handlePointerLeave}
                 onPointerDown={() => setIsPressing(true)}
                 onPointerUp={() => setIsPressing(false)}
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+                onClick={() => onOpenLightbox && onOpenLightbox()}
                 style={{
                   transform: tilt.isHovered
-                    ? `perspective(1000px) rotateY(${tilt.x}deg) rotateX(${tilt.y}deg) scale(${isPressing ? 0.98 : 1.02})`
+                    ? `perspective(1000px) rotateY(${tilt.x}deg) rotateX(${tilt.y}deg) scale(${isPressing ? 0.985 : 1.02})`
                     : 'perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1)',
                   transition: tilt.isHovered ? 'transform 0.1s ease-out' : 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1)',
                   transformStyle: 'preserve-3d',
                 }}
                 className={`${
                   isLightMode ? 'gold-frame-3d-light' : 'gold-frame-3d'
-                } w-full h-[350px] sm:h-[450px] md:h-[490px] relative select-none cursor-grab active:cursor-grabbing shadow-2xl`}
+                } w-full h-[380px] sm:h-[450px] md:h-[490px] relative select-none cursor-pointer shadow-2xl`}
               >
                 <div className="w-full h-full rounded-[1.15rem] sm:rounded-[1.25rem] overflow-hidden bg-[#071322] relative">
                   
@@ -222,14 +263,14 @@ export default function HeroSection({
                     src={photo.url}
                     alt={personal.fullNameEn}
                     style={{
-                      transform: `scale(${photo.zoom || 1.05}) rotate(${photo.rotation || 0}deg)`,
-                      objectPosition: `${photo.positionX ?? 50}% ${photo.positionY ?? 20}%`,
+                      transform: `scale(${photo.zoom || 1.0}) rotate(${photo.rotation || 0}deg)`,
+                      objectPosition: `${photo.positionX ?? 50}% ${photo.positionY ?? 15}%`,
                     }}
-                    className="w-full h-full object-cover select-none transition-all duration-500 ease-out"
+                    className="w-full h-full object-cover select-none transition-all duration-500 ease-out animate-fadeIn"
                   />
 
                   {/* Soft bottom vignette overlay */}
-                  <div className="absolute inset-x-0 bottom-0 h-20 sm:h-24 bg-gradient-to-t from-[#061220]/80 via-[#061220]/25 to-transparent pointer-events-none" />
+                  <div className="absolute inset-x-0 bottom-0 h-20 sm:h-24 bg-gradient-to-t from-[#061220]/85 via-[#061220]/25 to-transparent pointer-events-none" />
 
                   {/* Corner Ornate Accents */}
                   <div className="absolute bottom-2.5 left-2.5 w-4 h-4 border-b-2 border-l-2 border-[#f6e8b1]/80 rounded-bl-sm pointer-events-none" />
@@ -237,9 +278,12 @@ export default function HeroSection({
 
                   {/* Click-to-Adjust Photo Button */}
                   <button
-                    onClick={onOpenPhotoEditor}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (onOpenPhotoEditor) onOpenPhotoEditor();
+                    }}
                     title={isGuestMode ? "ಫೋಟೋ ಹೊಂದಿಸಲು Google ಮೂಲಕ ಮುಂದುವರಿಯಿರಿ • Sign in to Adjust Photo" : "ಫೋಟೋ ಹೊಂದಿಸಿ • Adjust Photo"}
-                    className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1 bg-[#061220]/90 hover:bg-[#061220] border border-[#d4af37]/70 rounded-full text-[10px] sm:text-[11px] text-[#f6e8b1] font-semibold flex items-center gap-1.5 shadow-xl backdrop-blur-md transition-all duration-300 cursor-pointer"
+                    className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-[#061220]/90 hover:bg-[#061220] border border-[#d4af37]/70 rounded-full text-[10px] sm:text-[11px] text-[#f6e8b1] font-semibold flex items-center gap-1.5 shadow-xl backdrop-blur-md transition-all duration-300 cursor-pointer"
                   >
                     {isGuestMode ? (
                       <Lock className="w-3 h-3 text-[#d4af37]" />
@@ -249,6 +293,19 @@ export default function HeroSection({
                     <span>
                       {language === 'hi' ? 'फ़ोटो बदलें' : language === 'en' ? 'Adjust Photo' : 'ಫೋಟೋ ಹೊಂದಿಸಿ'}
                     </span>
+                  </button>
+
+                  {/* Fullscreen HD Lightbox Trigger */}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (onOpenLightbox) onOpenLightbox();
+                    }}
+                    title={language === 'en' ? 'View Fullscreen HD' : 'ಪೂರ್ಣ ಪರದೆ ಫೋಟೋ ವೀಕ್ಷಿಸಿ'}
+                    className="absolute bottom-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-[#061220]/90 hover:bg-[#061220] border border-[#d4af37]/70 text-[#f6e8b1] flex items-center justify-center shadow-xl backdrop-blur-md transition-transform hover:scale-110 cursor-pointer"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5 text-[#d4af37]" />
                   </button>
                 </div>
               </div>
@@ -302,12 +359,12 @@ export default function HeroSection({
                   </button>
                 </div>
 
-                <div className="text-[10px] text-slate-400 font-medium">
+                <div className={`text-[10px] font-medium text-center ${isLightMode ? 'text-slate-600' : 'text-slate-400'}`}>
                   {language === 'hi'
-                    ? 'फ़ोटो बदलने के लिए गोल आइकन पर क्लिक करें'
+                    ? 'स्वाइप करें, गोल आइकन चुनें या ज़ूम के लिए फ़ोटो टैप करें • 3D टच'
                     : language === 'en'
-                    ? 'Tap circle to switch photo • 3D Touch Enabled'
-                    : 'ಫೋಟೋ ಬದಲಾಯಿಸಲು ರೌಂಡ್ ಐಕಾನ್ ಒತ್ತಿ • 3D ಟಚ್ ಸಕ್ರಿಯ'}
+                    ? 'Swipe photo, tap circle, or tap image to zoom • 3D Touch'
+                    : 'ಫೋಟೋ ಸ್ವೈಪ್ ಮಾಡಿ, ರೌಂಡ್ ಒತ್ತಿ ಅಥವಾ ಜೂಮ್ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ • 3D ಟಚ್'}
                 </div>
               </div>
             </div>
