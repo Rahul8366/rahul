@@ -7,12 +7,28 @@ function splitWordsIntoGraphemes(text) {
   const words = String(text).split(' ');
   const hasSegmenter = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function';
   const segmenter = hasSegmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+  const isIndicChar = /^[\u0C80-\u0CFF\u0900-\u097F]/;
 
   return words.map((word) => {
-    if (segmenter) {
-      return [...segmenter.segment(word)].map((s) => s.segment);
+    const raw = segmenter ? [...segmenter.segment(word)].map((s) => s.segment) : Array.from(word);
+    const clusters = [];
+
+    // Merge Virama (Kannada \u0CCD / Devanagari \u094D) & ZWJ (\u200D) with the next Indic grapheme
+    // so ottaksharas / conjuncts (e.g., ನ್ನ, ಗ್ಲಿ, ಟ್ಟಿ, ಶ್ರೀ) render intact without breaking ligatures.
+    for (let i = 0; i < raw.length; i++) {
+      let cluster = raw[i];
+      while (
+        (cluster.endsWith('\u0CCD') || cluster.endsWith('\u094D') || cluster.endsWith('\u200D')) &&
+        i + 1 < raw.length &&
+        isIndicChar.test(raw[i + 1])
+      ) {
+        i++;
+        cluster += raw[i];
+      }
+      clusters.push(cluster);
     }
-    return Array.from(word);
+
+    return clusters;
   });
 }
 
