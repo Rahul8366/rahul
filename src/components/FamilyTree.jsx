@@ -1,6 +1,7 @@
 import React from 'react';
 import { Users, Briefcase, Heart, Award, Sparkles, UserCheck } from 'lucide-react';
 import TiltCard from './TiltCard';
+import CinematicText from './CinematicText';
 
 export default function FamilyTree({ profile, language, isLightMode }) {
   const { family, personal, profession, photo } = profile;
@@ -86,7 +87,7 @@ export default function FamilyTree({ profile, language, isLightMode }) {
               isLightMode ? 'text-[#0b172a]' : 'text-[#fbf5b7]'
             }`}
           >
-            {fatherName}
+            <CinematicText text={fatherName} staggerMs={85} />
           </h4>
 
           <div
@@ -136,7 +137,7 @@ export default function FamilyTree({ profile, language, isLightMode }) {
               isLightMode ? 'text-[#0b172a]' : 'text-[#fbf5b7]'
             }`}
           >
-            {motherName}
+            <CinematicText text={motherName} staggerMs={85} />
           </h4>
 
           <div
@@ -237,7 +238,7 @@ export default function FamilyTree({ profile, language, isLightMode }) {
                 isLightMode ? 'text-[#0b172a]' : 'text-[#fbf5b7]'
               }`}
             >
-              {brotherName}
+              <CinematicText text={brotherName} staggerMs={85} />
             </h4>
 
             <div
@@ -290,7 +291,7 @@ export default function FamilyTree({ profile, language, isLightMode }) {
                 isLightMode ? 'text-[#0b172a]' : 'text-white'
               }`}
             >
-              {groomName}
+              <CinematicText text={groomName} staggerMs={80} />
             </h4>
 
             <div className="flex flex-wrap items-center justify-center gap-1 mt-1.5 sm:mt-2">

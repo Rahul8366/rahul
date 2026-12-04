@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Users, Home, Shield, GitFork } from 'lucide-react';
 import TiltCard from './TiltCard';
 import FamilyTree from './FamilyTree';
+import CinematicText from './CinematicText';
 
 export default function FamilySection({ profile, language, isLightMode }) {
   const { family } = profile;
@@ -195,7 +196,7 @@ export default function FamilySection({ profile, language, isLightMode }) {
                     isLightMode ? 'text-[#0b172a]' : 'text-[#fbf5b7] group-hover:text-white'
                   }`}
                 >
-                  {getName(member)}
+                  <CinematicText text={getName(member)} staggerMs={85} />
                 </h4>
 
                 <div

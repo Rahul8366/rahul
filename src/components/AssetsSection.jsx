@@ -1,6 +1,7 @@
 import React from 'react';
 import { Landmark, Trees, Home, DollarSign, Utensils, Award } from 'lucide-react';
 import TiltCard from './TiltCard';
+import CinematicText from './CinematicText';
 
 export default function AssetsSection({ profile, language, isLightMode }) {
   const { assets } = profile;
@@ -150,7 +151,7 @@ export default function AssetsSection({ profile, language, isLightMode }) {
                       isLightMode ? 'text-[#0b172a]' : 'text-[#fbf5b7] group-hover:text-white'
                     }`}
                   >
-                    {getVal(c)}
+                    <CinematicText text={getVal(c)} staggerMs={70} className="justify-start" />
                   </div>
                   <span
                     className={`inline-block mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold border ${

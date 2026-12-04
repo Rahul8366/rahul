@@ -1,6 +1,7 @@
 import React from 'react';
 import { Calendar, User, Ruler, Languages, Compass, MapPin } from 'lucide-react';
 import TiltCard from './TiltCard';
+import CinematicText from './CinematicText';
 
 export default function PersonalDetailsSection({ profile, language, isLightMode }) {
   const { personal } = profile;
@@ -170,7 +171,7 @@ export default function PersonalDetailsSection({ profile, language, isLightMode 
                       isLightMode ? 'text-[#0b172a] group-hover:text-[#855b0a]' : 'text-[#fbf5b7] group-hover:text-white'
                     }`}
                   >
-                    {getVal(item)}
+                    <CinematicText text={getVal(item)} staggerMs={65} className="justify-start" />
                   </div>
                 </div>
 

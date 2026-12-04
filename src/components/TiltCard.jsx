@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { CardHoverContext } from './CinematicText';
 
 export default function TiltCard({
   children,
@@ -16,6 +17,7 @@ export default function TiltCard({
   });
   const [glarePos, setGlarePos] = useState({ x: 50, y: 50, opacity: 0 });
   const [isPressed, setIsPressed] = useState(false);
+  const [hoverSeq, setHoverSeq] = useState(0);
 
   const applyTilt = (clientX, clientY, pressed = isPressed) => {
     if (!cardRef.current) return;
@@ -44,6 +46,10 @@ export default function TiltCard({
     }
   };
 
+  const handleMouseEnter = () => {
+    setHoverSeq((s) => s + 1);
+  };
+
   const handleMouseMove = (e) => {
     applyTilt(e.clientX, e.clientY);
   };
@@ -56,6 +62,7 @@ export default function TiltCard({
 
   const handleTouchStart = (e) => {
     setIsPressed(true);
+    setHoverSeq((s) => s + 1);
     if (e.touches && e.touches[0]) {
       applyTilt(e.touches[0].clientX, e.touches[0].clientY, true);
     }
@@ -75,6 +82,7 @@ export default function TiltCard({
   return (
     <div
       ref={cardRef}
+      onMouseEnter={handleMouseEnter}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleReset}
       onTouchStart={handleTouchStart}
@@ -118,7 +126,9 @@ export default function TiltCard({
       )}
 
       {/* Card Content with 3D Pop */}
-      <div className="relative z-10 h-full">{children}</div>
+      <CardHoverContext.Provider value={hoverSeq}>
+        <div className="relative z-10 h-full">{children}</div>
+      </CardHoverContext.Provider>
     </div>
   );
 }

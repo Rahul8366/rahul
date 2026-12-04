@@ -21,8 +21,7 @@ import PhotoLightboxModal from './components/PhotoLightboxModal';
 import ScrollReveal from './components/ScrollReveal';
 import { visitorService } from './services/visitorService';
 import { useUser } from '@clerk/react';
-import { ArrowUp, Share2, FileDown, Shield, Lock, MessageCircle, Sparkles } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { ArrowUp, Share2, FileDown, Shield, Lock, MessageCircle } from 'lucide-react';
 
 export default function App() {
   // Always initialize with Rahul's authentic official data on every page load/refresh
@@ -58,8 +57,6 @@ export default function App() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isLegalOpen, setIsLegalOpen] = useState(false);
   const [legalTab, setLegalTab] = useState('privacy');
-  const [blessingCount, setBlessingCount] = useState(108);
-  const [showBlessingToast, setShowBlessingToast] = useState(false);
 
   // Guest Mode State: All sensitive details are blurred by default until verified
   const [isGuestMode, setIsGuestMode] = useState(() => {
@@ -267,28 +264,6 @@ export default function App() {
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleShowerBlessings = () => {
-    setBlessingCount((c) => c + 1);
-    setShowBlessingToast(true);
-    try {
-      confetti({
-        particleCount: 70,
-        angle: 60,
-        spread: 65,
-        origin: { x: 0.05, y: 0.8 },
-        colors: ['#d4af37', '#f6e8b1', '#ff9933', '#e11d48', '#ffffff'],
-      });
-      confetti({
-        particleCount: 70,
-        angle: 120,
-        spread: 65,
-        origin: { x: 0.95, y: 0.8 },
-        colors: ['#d4af37', '#f6e8b1', '#ff9933', '#e11d48', '#ffffff'],
-      });
-    } catch (e) {}
-    setTimeout(() => setShowBlessingToast(false), 3200);
   };
 
   return (
@@ -566,34 +541,8 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Auspicious Blessing Celebration Toast */}
-      {showBlessingToast && (
-        <div className="fixed top-18 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#d4af37] via-[#f6e8b1] to-[#aa771c] text-[#061220] text-xs sm:text-sm font-extrabold shadow-2xl border border-white/60 animate-fadeIn whitespace-nowrap">
-          {language === 'hi'
-            ? `✨ शुभ आशीर्वाद के लिए धन्यवाद! (${blessingCount})`
-            : language === 'en'
-            ? `✨ Shubhamastu! Thank you for your blessings (${blessingCount})`
-            : `✨ ಶುಭಮಸ್ತು! ನಿಮ್ಮ ಆಶೀರ್ವಾದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು (${blessingCount})`}
-        </div>
-      )}
-
-      {/* Floating Action Buttons (Interactive Blessings + WhatsApp Quick Chat + Back to Top) */}
+      {/* Floating Action Buttons (WhatsApp Quick Chat + Back to Top) */}
       <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex flex-col items-end gap-2.5">
-        <button
-          type="button"
-          onClick={handleShowerBlessings}
-          title={language === 'en' ? 'Shower Auspicious Blessings' : 'ಶುಭ ಆಶೀರ್ವಾದ / ಹೂಮಳೆ ಸುರಿಸಿ'}
-          className="group relative flex items-center gap-1.5 px-3 py-2.5 rounded-full bg-gradient-to-r from-[#d4af37] via-[#f6e8b1] to-[#b38728] text-[#061220] font-extrabold text-xs shadow-2xl border border-white/60 hover:scale-105 active:scale-95 transition-all cursor-pointer"
-        >
-          <Sparkles className="w-4 h-4 text-[#061220] animate-pulse" />
-          <span className="hidden sm:inline">
-            {language === 'hi' ? 'शुभ आशीर्वाद' : language === 'en' ? 'Send Blessings' : 'ಶುಭ ಆಶೀರ್ವಾದ'}
-          </span>
-          <span className="px-1.5 py-0.5 rounded-full bg-[#061220] text-[#f6e8b1] text-[10px] font-mono">
-            {blessingCount}
-          </span>
-        </button>
-
         <a
           href={`https://wa.me/919108080161?text=${encodeURIComponent(
             language === 'hi'

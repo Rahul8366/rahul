@@ -1,6 +1,7 @@
 import React from 'react';
 import { GraduationCap, Briefcase, Award, Building, DollarSign, Calendar, CheckCircle2 } from 'lucide-react';
 import TiltCard from './TiltCard';
+import CinematicText from './CinematicText';
 
 export default function EducationProfessionSection({ profile, language, isLightMode }) {
   const { education, profession } = profile;
@@ -122,7 +123,7 @@ export default function EducationProfessionSection({ profile, language, isLightM
                           isLightMode ? 'text-[#0b172a]' : 'text-[#fbf5b7] group-hover:text-white'
                         }`}
                       >
-                        {getEduDegree(edu)}
+                        <CinematicText text={getEduDegree(edu)} staggerMs={55} className="justify-start" />
                       </h4>
                       <p
                         className={`text-sm ${
@@ -217,7 +218,7 @@ export default function EducationProfessionSection({ profile, language, isLightM
                         isLightMode ? 'text-[#0b172a]' : 'text-[#fbf5b7]'
                       }`}
                     >
-                      {getRole()}
+                      <CinematicText text={getRole()} staggerMs={75} className="justify-start" />
                     </h4>
                   </div>
                   <div

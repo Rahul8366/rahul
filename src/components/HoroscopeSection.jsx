@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Moon, Star, Sun, Compass, Clock, MapPin, Sparkles, RotateCw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import TiltCard from './TiltCard';
+import CinematicText from './CinematicText';
 
 const RASHI_LIST = [
   { id: 'mesha', kn: 'ಮೇಷ (Mesha)', en: 'Mesha (Aries)', hi: 'मेष (Aries)', noteKn: 'ಸಮಾನ ರಾಶಿ • ಶುಭ ಯೋಗ (27/36)', noteEn: 'Same Rashi • Auspicious Alignment (27/36)', noteHi: 'समान राशि • शुभ योग (27/36)' },
@@ -322,7 +323,7 @@ export default function HoroscopeSection({ profile, language, isLightMode }) {
                               isLightMode ? 'text-[#0b172a]' : 'text-[#fbf5b7]'
                             }`}
                           >
-                            {getVal(item)}
+                            <CinematicText text={getVal(item)} staggerMs={75} />
                           </div>
                         </TiltCard>
                       );

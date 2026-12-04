@@ -14,6 +14,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import TiltCard from './TiltCard';
+import CinematicText from './CinematicText';
 
 export default function HeroSection({
   profile,
@@ -399,21 +400,26 @@ export default function HeroSection({
               </span>
             </div>
 
-            {/* Candidate Grand Name */}
-            <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight font-cinzel leading-tight mb-1 sm:mb-2">
-              <span
-                className={`block mb-0.5 sm:mb-1 ${
-                  isLightMode ? 'gold-text-shimmer-light' : 'gold-text-shimmer-dark'
-                }`}
-              >
-                {getFullName()}
+            {/* Candidate Grand Name (Cinematic Letter-by-Letter Placement on Scroll & Hover) */}
+            <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight font-cinzel leading-tight mb-1 sm:mb-2 cursor-pointer">
+              <span className="block mb-0.5 sm:mb-1">
+                <CinematicText
+                  text={getFullName()}
+                  staggerMs={85}
+                  className="justify-center lg:justify-start"
+                  charClassName={isLightMode ? 'gold-text-shimmer-light' : 'gold-text-shimmer-dark'}
+                />
               </span>
               <span
                 className={`text-base sm:text-2xl md:text-3xl font-serif font-normal tracking-wide block ${
                   isLightMode ? 'text-slate-700' : 'text-slate-300'
                 }`}
               >
-                {getSubName()}
+                <CinematicText
+                  text={getSubName()}
+                  staggerMs={70}
+                  className="justify-center lg:justify-start"
+                />
               </span>
             </h1>
 
